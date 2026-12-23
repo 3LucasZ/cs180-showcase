@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ef">
+  <title>Terrain Guide Canvas · Image Analogies</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f5ef;
+      --panel: #fffefa;
+      --ink: #22241d;
+      --muted: #606254;
+      --line: #ddded3;
+      --soft: #edeee5;
+      --accent: #32472b;
+      --selection: #edf0e6;
+      font-family: system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .wrap { width: min(1220px, calc(100% - 64px)); margin-inline: auto; }
+    .topbar { border-bottom: 1px solid var(--line); }
+    .topbar .wrap {
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .project { display: flex; gap: 11px; align-items: center; font-weight: 700; }
+    .mark {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2px;
+      width: 23px;
+      height: 23px;
+      transform: rotate(-8deg);
+    }
+    .mark span { border-radius: 1px; }
+    .export {
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 9px 14px;
+      color: #fff;
+      background: var(--accent);
+      font-weight: 700;
+      font-size: .875rem;
+      cursor: pointer;
+    }
+    .export:hover { background: #23351e; }
+    .export span { margin-left: 8px; }
+    .intro { padding: 32px 0 27px; }
+    h1 {
+      margin: 0;
+      font-family: Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(2.5rem, 5vw, 4.1rem);
+      line-height: 1.04;
+      letter-spacing: -.055em;
+    }
+    .intro p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 268px;
+      gap: 18px;
+      padding-bottom: 34px;
+      align-items: start;
+    }
+    .sheet, .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      min-width: 0;
+    }
+    .canvas-bar, .canvas-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 16px;
+      padding: 12px 16px;
+      flex-wrap: wrap;
+    }
+    .canvas-bar { border-bottom: 1px solid var(--line); }
+    .canvas-title { display: flex; gap: 12px; align-items: baseline; font-size: .9rem; }
+    .dimensions, .hex, .size-value {
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      color: var(--muted);
+      font-size: .75rem;
+    }
+    .actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .actions button {
+      padding: 6px 8px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: transparent;
+      font-size: .78rem;
+      cursor: pointer;
+    }
+    .actions button:enabled:hover { background: var(--soft); }
+    .actions button:disabled { color: #74776a; opacity: .66; cursor: default; }
+
+    .mat {
+      padding: 17px;
+      background-color: #ebece3;
+      background-image: radial-gradient(#ced0c0 .65px, transparent .65px);
+      background-size: 9px 9px;
+    }
+    .stage {
+      width: min(100%, 742px);
+      margin-inline: auto;
+      position: relative;
+      box-shadow: 0 0 0 1px #2c3026, 0 9px 23px #33392326;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: black;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .brush-preview {
+      display: none;
+      position: absolute;
+      width: var(--diameter);
+      height: var(--diameter);
+      top: var(--y);
+      left: var(--x);
+      transform: translate(-50%, -50%);
+      border: 1px solid white;
+      box-shadow: 0 0 0 1px #0009, inset 0 0 0 1px #0009;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .brush-preview.visible { display: block; }
+    .canvas-foot {
+      min-height: 47px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .75rem;
+    }
+    .shortcuts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    kbd {
+      display: inline-block;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--muted);
+      border-radius: 4px;
+      padding: 1px 4px;
+      min-width: 17px;
+      text-align: center;
+      font: .7rem ui-monospace, monospace;
+    }
+    #status { margin: 0; }
+
+    .rail { display: grid; gap: 14px; }
+    .panel { padding: 16px; }
+    .panel h2 { margin: 0 0 12px; font-size: .89rem; }
+    .tools {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 8px;
+      background: var(--soft);
+    }
+    .tools button {
+      border: 1px solid transparent;
+      border-radius: 5px;
+      padding: 8px 4px;
+      background: transparent;
+      font-size: .84rem;
+      cursor: pointer;
+    }
+    .tools button[aria-pressed="true"] {
+      border-color: var(--line);
+      background: var(--panel);
+      font-weight: 700;
+      box-shadow: 0 1px 2px #262c1a14;
+    }
+    .tool-symbol { margin-right: 4px; }
+    .size {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 9px;
+      margin-top: 14px;
+      font-size: .8rem;
+    }
+    .size:has(input:disabled) { opacity: .65; }
+    .size input { width: 100%; margin: 0; grid-column: 1 / -1; accent-color: var(--accent); }
+
+    .palette { display: grid; gap: 5px; }
+    .color {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 31px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      padding: 6px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      cursor: pointer;
+    }
+    .color:hover { background: var(--soft); }
+    .color[aria-pressed="true"] { border-color: #b4c1a6; background: var(--selection); }
+    .swatch { width: 31px; height: 31px; border-radius: 5px; background: var(--color); }
+    .color-name { display: block; font-size: .8rem; font-weight: 700; }
+    .hex { display: block; font-size: .69rem; }
+    .panel-note { margin: 12px 0 0; color: var(--muted); font-size: .75rem; line-height: 1.45; }
+    .panel-note code { color: var(--ink); font-size: .73rem; }
+    @media (max-width: 890px) {
+      .wrap { width: calc(100% - 36px); }
+      .workspace { grid-template-columns: minmax(0, 1fr) 225px; gap: 12px; }
+      .mat { padding: 12px; }
+      .panel { padding: 12px; }
+      .canvas-foot { gap: 6px; }
+    }
+    @media (max-width: 640px) {
+      .wrap { width: calc(100% - 24px); }
+      .topbar .wrap { min-height: 58px; }
+      .intro { padding: 23px 0 18px; }
+      .intro p { font-size: .9rem; }
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .rail {
+        grid-row: 1;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+      }
+      .color { grid-template-columns: 23px 1fr; gap: 6px; padding: 4px; }
+      .swatch { width: 23px; height: 23px; }
+      .color kbd, .shortcuts { display: none; }
+      .canvas-bar, .canvas-foot { padding-inline: 10px; }
+      .actions { gap: 0; }
+      .actions button { padding-inline: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <div class="project">
+        <span class="mark" aria-hidden="true">
+          <span style="background:#E93324"></span><span style="background:#75FB4C"></span>
+          <span style="background:#000000"></span><span style="background:#0000F3"></span>
+        </span>
+        Image analogies
+      </div>
+      <button class="export" id="export" type="button">Export PNG <span aria-hidden="true">↓</span></button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>Terrain guide editor</h1>
+      <p>Draw the color map that the image analogy will turn into textured terrain.</p>
+    </section>
+
+    <section class="workspace" aria-label="Terrain guide editor">
+      <div class="sheet">
+        <div class="canvas-bar">
+          <div class="canvas-title"><strong>Guide canvas</strong><span class="dimensions">800 × 600 px</span></div>
+          <div class="actions" aria-label="Canvas actions">
+            <button id="undo" type="button" disabled>Undo</button>
+            <button id="redo" type="button" disabled>Redo</button>
+            <button id="blank" type="button">New guide</button>
+            <button id="example" type="button">Load example</button>
+          </div>
+        </div>
+        <div class="mat">
+          <div class="stage">
+            <canvas id="canvas" width="800" height="600" aria-label="Drawable terrain guide">
+              A browser with Canvas support is needed to draw.
+            </canvas>
+            <span class="brush-preview" id="brush-preview" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="canvas-foot">
+          <p id="status" role="status">Brush · Blue</p>
+          <div class="shortcuts" aria-label="Keyboard shortcuts">
+            <span><kbd>B</kbd> Brush</span>
+            <span><kbd>F</kbd> Fill</span>
+            <span><kbd>1</kbd>–<kbd>4</kbd> Colors</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="rail" aria-label="Drawing controls">
+        <section class="panel">
+          <h2>Tools</h2>
+          <div class="tools" aria-label="Drawing tools">
+            <button type="button" data-tool="brush" aria-pressed="true"><span class="tool-symbol" aria-hidden="true">✎</span> Brush</button>
+            <button type="button" data-tool="fill" aria-pressed="false"><span class="tool-symbol" aria-hidden="true">◩</span> Fill</button>
+          </div>
+          <div class="size">
+            <label for="size">Brush size</label>
+            <output id="size-value" class="size-value" for="size">35 px</output>
+            <input id="size" type="range" min="3" max="95" step="2" value="35">
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Guide palette</h2>
+          <div class="palette" id="palette" aria-label="Guide colors"></div>
+          <p class="panel-note">Colors sampled from <code>A.png</code>.</p>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const COLORS = [
+      { name: "Blue", hex: "#0000F3" },
+      { name: "Red", hex: "#E93324" },
+      { name: "Green", hex: "#75FB4C" },
+      { name: "Black", hex: "#000000" },
+    ].map((color) => {
+      const rgb = [1, 3, 5].map((offset) => parseInt(color.hex.slice(offset, offset + 2), 16));
+      const value = new Uint32Array(Uint8Array.of(...rgb, 255).buffer)[0];
+      return { ...color, rgb, value };
+    });
+    const HISTORY_LIMIT = 20;
+    const canvas = document.querySelector("#canvas");
+    const context = canvas.getContext("2d", { alpha: false, willReadFrequently: true });
+    const { width, height } = canvas;
+    const cursor = document.querySelector("#brush-preview");
+    const status = document.querySelector("#status");
+    const size = document.querySelector("#size");
+    const sizeValue = document.querySelector("#size-value");
+    const palette = document.querySelector("#palette");
+    const toolButtons = [...document.querySelectorAll("[data-tool]")];
+    const undoButton = document.querySelector("#undo");
+    const redoButton = document.querySelector("#redo");
+    const undoHistory = [];
+    const redoHistory = [];
+    let tool = "brush";
+    let colorIndex = 0;
+    let stroke = null;
+
+    const paletteButtons = COLORS.map(({ name, hex }, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "color";
+      button.style.setProperty("--color", hex);
+      button.innerHTML = `<span class="swatch" aria-hidden="true"></span>
+        <span><span class="color-name">${name}</span><span class="hex">${hex}</span></span>
+        <kbd aria-hidden="true">${index + 1}</kbd>`;
+      button.addEventListener("click", () => selectColor(index));
+      palette.append(button);
+      return button;
+    });
+
+    function showTool() {
+      status.textContent = `${tool === "brush" ? "Brush" : "Fill"} · ${COLORS[colorIndex].name}`;
+    }
+
+    function selectColor(index) {
+      colorIndex = index;
+      paletteButtons.forEach((button, value) => button.setAttribute("aria-pressed", value === index));
+      showTool();
+    }
+
+    function selectTool(value) {
+      tool = value;
+      toolButtons.forEach((button) => button.setAttribute("aria-pressed", button.dataset.tool === tool));
+      size.disabled = tool !== "brush";
+      cursor.classList.remove("visible");
+      showTool();
+    }
+
+    function snapshot() {
+      return context.getImageData(0, 0, width, height);
+    }
+
+    function updateHistory() {
+      undoButton.disabled = undoHistory.length === 0;
+      redoButton.disabled = redoHistory.length === 0;
+    }
+
+    function record(before = snapshot()) {
+      undoHistory.push(before);
+      if (undoHistory.length > HISTORY_LIMIT) undoHistory.shift();
+      redoHistory.length = 0;
+      updateHistory();
+    }
+
+    function restore(from, to) {
+      if (!from.length || stroke) return;
+      to.push(snapshot());
+      context.putImageData(from.pop(), 0, 0);
+      updateHistory();
+      showTool();
+    }
+
+    function blank() {
+      context.fillStyle = COLORS[3].hex;
+      context.fillRect(0, 0, width, height);
+    }
+
+    function paintExample() {
+      blank();
+
+      // Layer large, connected terrain regions, then draw the river over them.
+      const regions = [
+        [1, "M0 0H800V188C744 171 710 187 662 180C604 171 572 131 513 137C459 144 445 194 387 208C332 221 289 196 240 206C174 220 143 255 73 244C46 241 19 230 0 234Z"],
+        [1, "M0 463C46 458 86 449 126 438C173 424 216 440 248 464C287 494 306 529 353 535C386 540 407 519 449 522C493 524 539 557 581 558C628 559 654 527 691 511C729 495 767 488 800 496V600H0Z"],
+        [1, "M594 279C627 264 650 251 696 257C753 265 760 309 800 312V408C767 413 732 399 700 389C662 377 622 391 591 375C551 356 548 309 594 279Z"],
+        [2, "M496 0H800V116C760 110 732 122 699 110C668 99 664 75 624 75C587 75 569 90 537 83C504 75 519 36 496 0Z"],
+        [2, "M0 0H153C168 18 153 44 121 50C85 58 62 44 37 60C25 67 16 80 0 80Z"],
+        [2, "M0 557C33 540 65 524 104 530C145 535 151 560 184 561C222 563 240 563 258 600H0Z"],
+        [3, "M255 532C260 505 294 505 319 517C342 529 346 552 326 566C304 582 254 562 255 532Z"],
+        [3, "M301 115C325 96 363 103 367 125C371 145 338 164 313 156C289 150 283 128 301 115Z"],
+        [2, "M667 550C680 530 708 534 731 545C747 553 762 553 783 551C790 568 791 586 793 600H685C666 584 658 571 667 550Z"],
+        [0, "M0 166C83 157 146 174 213 210C270 239 309 280 359 278C406 276 426 222 480 217C534 210 574 247 580 297C586 352 556 398 501 415C450 431 391 418 367 384C337 342 375 302 419 292C458 283 481 305 475 332C471 348 452 350 444 343C431 335 422 335 408 345C392 356 400 368 416 375C440 385 470 384 493 374C524 361 541 333 534 307C530 285 511 266 487 267C454 268 438 296 404 315C347 346 296 317 244 280C178 233 106 209 0 220Z"],
+        [0, "M557 302C585 336 616 373 655 396C697 420 714 433 738 459C760 483 778 500 800 498V557C752 546 722 516 694 486C673 463 648 453 617 434C577 411 546 377 521 341Z"],
+      ];
+      for (const [index, path] of regions) {
+        context.fillStyle = COLORS[index].hex;
+        context.fill(new Path2D(path));
+      }
+
+      // Snap anti-aliased path edges to the palette so fill and export use exact colors.
+      const image = snapshot();
+      const pixels = new Uint32Array(image.data.buffer);
+      const exact = new Set(COLORS.map((color) => color.value));
+      for (let index = 0; index < pixels.length; index++) {
+        if (exact.has(pixels[index])) continue;
+        const offset = index * 4;
+        const [r, g, b] = image.data.subarray(offset, offset + 3);
+        let best = Infinity;
+        for (const { rgb, value } of COLORS) {
+          const distance = (r - rgb[0]) ** 2 + (g - rgb[1]) ** 2 + (b - rgb[2]) ** 2;
+          if (distance < best) {
+            best = distance;
+            pixels[index] = value;
+          }
+        }
+      }
+      context.putImageData(image, 0, 0);
+    }
+
+    function point(event) {
+      const bounds = canvas.getBoundingClientRect();
+      return {
+        x: Math.max(0, Math.min(width - 1, Math.floor((event.clientX - bounds.left) * width / bounds.width))),
+        y: Math.max(0, Math.min(height - 1, Math.floor((event.clientY - bounds.top) * height / bounds.height))),
+      };
+    }
+
+    function stamp(x, y, radius) {
+      for (let offset = -radius; offset <= radius; offset++) {
+        const half = Math.floor(Math.sqrt(radius ** 2 - offset ** 2));
+        context.fillRect(x - half, y + offset, half * 2 + 1, 1);
+      }
+    }
+
+    function brush(from, to, ink) {
+      const radius = (ink.diameter - 1) / 2;
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / Math.max(1, radius / 2)));
+      context.fillStyle = ink.hex;
+      for (let step = 1; step <= steps; step++) {
+        stamp(Math.round(from.x + dx * step / steps), Math.round(from.y + dy * step / steps), radius);
+      }
+    }
+
+    function floodFill({ x, y }) {
+      const before = snapshot();
+      const origin = y * width + x;
+      const original = new Uint32Array(before.data.buffer)[origin];
+      const replacement = COLORS[colorIndex].value;
+      if (original === replacement) return;
+
+      const image = new ImageData(new Uint8ClampedArray(before.data), width, height);
+      const pixels = new Uint32Array(image.data.buffer);
+      const queue = new Int32Array(pixels.length);
+      let tail = 0;
+      function enqueue(index) {
+        if (pixels[index] !== original) return;
+        pixels[index] = replacement;
+        queue[tail++] = index;
+      }
+
+      enqueue(origin);
+      for (let head = 0; head < tail; head++) {
+        const index = queue[head];
+        const column = index % width;
+        if (column > 0) enqueue(index - 1);
+        if (column < width - 1) enqueue(index + 1);
+        if (index >= width) enqueue(index - width);
+        if (index < pixels.length - width) enqueue(index + width);
+      }
+      record(before);
+      context.putImageData(image, 0, 0);
+    }
+
+    function preview(event) {
+      if (tool !== "brush" || event.pointerType === "touch") return;
+      const bounds = canvas.getBoundingClientRect();
+      const x = event.clientX - bounds.left;
+      const y = event.clientY - bounds.top;
+      cursor.style.setProperty("--x", `${x}px`);
+      cursor.style.setProperty("--y", `${y}px`);
+      cursor.style.setProperty("--diameter", `${size.valueAsNumber * bounds.width / width}px`);
+      cursor.classList.toggle("visible", x >= 0 && y >= 0 && x <= bounds.width && y <= bounds.height);
+    }
+
+    canvas.addEventListener("pointerdown", (event) => {
+      if (stroke || event.button !== 0) return;
+      event.preventDefault();
+      const at = point(event);
+      if (tool === "fill") {
+        floodFill(at);
+        showTool();
+        return;
+      }
+      record();
+      stroke = { id: event.pointerId, last: at, hex: COLORS[colorIndex].hex, diameter: size.valueAsNumber };
+      canvas.setPointerCapture(event.pointerId);
+      brush(at, at, stroke);
+      showTool();
+      preview(event);
+    });
+    canvas.addEventListener("pointermove", (event) => {
+      preview(event);
+      if (stroke?.id !== event.pointerId) return;
+      const at = point(event);
+      brush(stroke.last, at, stroke);
+      stroke.last = at;
+    });
+    canvas.addEventListener("pointerup", (event) => {
+      if (stroke?.id !== event.pointerId) return;
+      brush(stroke.last, point(event), stroke);
+      stroke = null;
+    });
+    for (const name of ["pointercancel", "lostpointercapture"]) {
+      canvas.addEventListener(name, (event) => {
+        if (stroke?.id === event.pointerId) stroke = null;
+        cursor.classList.remove("visible");
+      });
+    }
+    canvas.addEventListener("pointerleave", () => cursor.classList.remove("visible"));
+
+    toolButtons.forEach((button) => button.addEventListener("click", () => selectTool(button.dataset.tool)));
+    size.addEventListener("input", () => { sizeValue.textContent = `${size.value} px`; });
+    undoButton.addEventListener("click", () => restore(undoHistory, redoHistory));
+    redoButton.addEventListener("click", () => restore(redoHistory, undoHistory));
+    document.querySelector("#blank").addEventListener("click", () => {
+      record();
+      blank();
+      status.textContent = "Blank guide";
+    });
+    document.querySelector("#example").addEventListener("click", () => {
+      record();
+      paintExample();
+      status.textContent = "Example loaded";
+    });
+    document.querySelector("#export").addEventListener("click", () => {
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          status.textContent = "PNG export failed.";
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "B2.png";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = "Exported B2.png";
+      }, "image/png");
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (event.ctrlKey || event.metaKey) {
+        if (key === "z" || key === "y") {
+          event.preventDefault();
+          if (event.shiftKey || key === "y") restore(redoHistory, undoHistory);
+          else restore(undoHistory, redoHistory);
+        }
+      } else if (key === "b" || key === "f") {
+        selectTool(key === "b" ? "brush" : "fill");
+      } else if (/^[1-4]$/.test(key)) {
+        selectColor(Number(key) - 1);
+      }
+    });
+
+    paintExample();
+    selectColor(0);
+    selectTool("brush");
+  </script>
+</body>
+</html>

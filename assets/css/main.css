@@ -43,7 +43,7 @@ html.room-lit {
 }
 
 /* no backlit pools under the prints once the room light is on */
-html.room-lit .print::before { opacity: 0; }
+html.room-lit .print-link::before { opacity: 0; }
 
 * { box-sizing: border-box; }
 
@@ -450,15 +450,15 @@ html.room-lit .switch-toggle {
 .grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 150px 48px;
+  gap: 84px 56px;
 }
 
 @media (max-width: 900px) {
-  .grid { grid-template-columns: repeat(2, 1fr); gap: 120px 36px; }
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 72px 36px; }
 }
 
 @media (max-width: 580px) {
-  .grid { grid-template-columns: 1fr; gap: 100px; }
+  .grid { grid-template-columns: 1fr; gap: 64px; }
 }
 
 /* ---------- prints ---------- */
@@ -471,12 +471,21 @@ html.room-lit .switch-toggle {
   translate: 0 var(--drop, 0px);
   transform: rotate(var(--tilt, 0deg));
   transition: transform 0.55s var(--ease), translate 0.55s var(--ease);
+  container-type: inline-size;
 }
 
-.print-link { display: block; text-decoration: none; color: inherit; }
+.print-link {
+  position: relative;
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+  text-decoration: none;
+  color: inherit;
+}
 
 /* backlit light table — amber pools beneath each print in the darkroom */
-.print::before {
+.print-link::before {
   content: '';
   position: absolute;
   left: 50%;
@@ -497,7 +506,12 @@ html.room-lit .switch-toggle {
 .print-photo {
   position: relative;
   z-index: 1;
-  aspect-ratio: 3 / 2;
+  /* The print shrink-wraps its photo at a fixed area (4800cqw² ≈ half a column
+     squared) regardless of orientation: width = sqrt(area × ratio), so wide
+     photos get shorter and tall ones narrower instead of looking smaller.
+     The 20px is the 10px paper border on each side. */
+  --ratio: 1.5;
+  width: min(100%, calc(sqrt(4800 * var(--ratio)) * 1cqw + 20px));
   overflow: hidden;
   background:
     radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.55), transparent 55%),
@@ -533,11 +547,75 @@ html.room-lit .switch-toggle {
 }
 
 .print-photo img {
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
   filter: saturate(0.8) contrast(1.02);
   transition: filter 0.5s;
+}
+
+/* A panorama too wide to sit as a print: a shorter window that pans the loop
+   endlessly, two copies side by side sliding by half the track for a seamless join. */
+.print-photo.pan {
+  width: min(100%, 62cqw);
+  height: clamp(240px, 86cqw, 520px);
+}
+.print-pan-track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: print-pan 32s linear infinite;
+}
+.print-photo.pan .print-pan-track img {
+  flex: none;
+  width: auto;
+  height: 100%;
+  max-width: none;
+}
+@keyframes print-pan {
+  to { transform: translateX(-50%); }
+}
+
+/* Image anagram (cathedral ↔ octopus): the picture turns upside down, rests
+   there, and turns back. It shrinks to 1/√2 through the turn so the square
+   never pokes past the print's corners mid-rotation. */
+.print-photo.flip img {
+  animation: print-flip 7s linear infinite;
+}
+.print:hover .print-photo.flip img,
+.print:focus-within .print-photo.flip img {
+  animation-play-state: paused;
+}
+@keyframes print-flip {
+  0%, 36% { transform: rotate(0deg) scale(1); animation-timing-function: ease-in; }
+  39.5% { transform: rotate(45deg) scale(0.707); animation-timing-function: linear; }
+  43% { transform: rotate(90deg) scale(0.707); animation-timing-function: linear; }
+  46.5% { transform: rotate(135deg) scale(0.707); animation-timing-function: linear; }
+  50%, 86% { transform: rotate(180deg) scale(1); animation-timing-function: ease-in; }
+  89.5% { transform: rotate(135deg) scale(0.707); animation-timing-function: linear; }
+  93% { transform: rotate(90deg) scale(0.707); animation-timing-function: linear; }
+  96.5% { transform: rotate(45deg) scale(0.707); animation-timing-function: linear; }
+  100% { transform: rotate(0deg) scale(1); animation-timing-function: ease-out; }
+}
+
+/* Multiresolution blending: the hard-mask composite (A masked + B inverse
+   masked, seam visible) crossfades into the Laplacian-blended print, where
+   the seam is gone. */
+.print-photo.blend .print-blend-hard {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: print-blend 8s linear infinite;
+}
+.print:hover .print-photo.blend .print-blend-hard,
+.print:focus-within .print-photo.blend .print-blend-hard {
+  animation-play-state: paused;
+}
+@keyframes print-blend {
+  0%, 28% { opacity: 1; animation-timing-function: ease-in-out; }
+  42%, 86% { opacity: 0; animation-timing-function: ease-in-out; }
+  100% { opacity: 1; }
 }
 
 .print:hover .print-photo img,
@@ -878,9 +956,29 @@ figcaption {
 }
 
 /* Figures whose source is saved smaller than the text measure — `max-width`
-   alone would leave them at their intrinsic size and short of the column. */
+   alone would leave them at its intrinsic size and short of the column. */
 .figure-wide img {
   width: 100%;
+}
+
+/* A figure with the hard-mask composite laid over the blended result, running
+   the same seam-to-blend crossfade as the P2 card on the main page. */
+.blend-stack {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.blend-stack .blend-hard {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  box-shadow: none;
+  animation: print-blend 8s linear infinite;
+}
+.blend-stack:hover .blend-hard {
+  animation-play-state: paused;
 }
 
 /* A plotted figure — a matplotlib chart — arrives on its own white ground,

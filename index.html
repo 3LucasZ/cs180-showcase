@@ -43,8 +43,8 @@
         <article class="print">
           <a href="p0.html" class="print-link">
             <span class="print-label">P0</span>
-            <div class="print-photo">
-              <img src="assets/images/p0.svg" alt="P0 — Camera. Replace this placeholder with your selfie comparison photo." width="1200" height="800" loading="lazy">
+            <div class="print-photo" style="--ratio: 1.3333">
+              <img src="assets/images/p0/3.1.JPG" alt="P0 — Camera. Japantown viewed from far away and zoomed in." width="1200" height="900" loading="lazy">
               <div class="print-develop" aria-hidden="true"></div>
                 <div class="print-overlay">
                 <h3 class="print-title">Camera</h3>
@@ -58,8 +58,8 @@
         <article class="print">
           <a href="p1.html" class="print-link">
             <span class="print-label">P1</span>
-            <div class="print-photo">
-              <img src="assets/images/p1.svg" alt="P1 — Color. Replace this placeholder with your colorized plate photo." width="1200" height="800" loading="lazy">
+            <div class="print-photo" style="--ratio: 1.07596">
+              <img src="p1/out/test/transfer5.jpg" alt="P1 — Color. A mountain valley colorized by color transfer." width="2677" height="2488" loading="lazy">
               <div class="print-develop" aria-hidden="true"></div>
                 <div class="print-overlay">
                 <h3 class="print-title">Russian Empire</h3>
@@ -73,8 +73,9 @@
         <article class="print">
           <a href="p2.html" class="print-link">
             <span class="print-label">P2</span>
-            <div class="print-photo">
-              <img src="assets/images/p2.svg" alt="P2 — Frequencies. Replace this placeholder with your hybrid image photo." width="1200" height="800" loading="lazy">
+            <div class="print-photo blend" style="--ratio: 0.66164">
+              <img src="p2/2.3and4/lakelava/before-after.jpg" alt="P2 — Frequencies. Lake and lava blended with multiresolution blending." width="483" height="730" loading="lazy">
+              <img class="print-blend-hard" src="p2/2.3and4/lakelava/before-after-composite.jpg" alt="" aria-hidden="true" width="483" height="730" loading="lazy">
               <div class="print-develop" aria-hidden="true"></div>
                 <div class="print-overlay">
                 <h3 class="print-title">Filters &amp; Frequencies</h3>
@@ -88,8 +89,8 @@
         <article class="print">
           <a href="p3.html" class="print-link">
             <span class="print-label">P3</span>
-            <div class="print-photo">
-              <img src="p3/b/2.6-e10.png" alt="P3 — Flow models. Class-conditioned MNIST samples." width="1029" height="449" loading="lazy">
+            <div class="print-photo flip" style="--ratio: 1.00268">
+              <img src="assets/images/p3-cathedral.png" alt="P3 — Flow models. A painting of a gothic cathedral that reads as an octopus when turned upside down." width="374" height="373" loading="lazy">
               <div class="print-develop" aria-hidden="true"></div>
                 <div class="print-overlay">
                 <h3 class="print-title">Fun with Flow Models</h3>
@@ -103,47 +104,37 @@
         <article class="print">
           <a href="p4.html" class="print-link">
             <span class="print-label">P4</span>
-            <div class="print-photo">
-              <img src="assets/images/p4.svg" alt="P4 — Light field. Replace this placeholder with your refocusing photo." width="1200" height="800" loading="lazy">
+            <div class="print-photo pan">
+              <div class="print-pan-track">
+                <img src="p4b/panorama2/mosaic_crop_crop_loop.jpg" alt="P4 — Mosaics. The full closed-loop panorama." width="5882" height="603" loading="lazy">
+                <img src="p4b/panorama2/mosaic_crop_crop_loop.jpg" alt="" aria-hidden="true" width="5882" height="603" loading="lazy">
+              </div>
               <div class="print-develop" aria-hidden="true"></div>
                 <div class="print-overlay">
-                <h3 class="print-title">Light Field</h3>
-                <p class="print-pitch">Refocusing a scene from many cameras at once.</p>
-                <p class="print-tags"><span class="tag">refocusing</span><span class="tag">parallax</span><span class="tag">depth</span></p>
+                <h3 class="print-title">Mosaics</h3>
+                <p class="print-pitch">Recovering homographies, warping photographs into one frame, and blending them into mosaics.</p>
+                <p class="print-tags"><span class="tag">homographies</span><span class="tag">warping</span><span class="tag">blending</span></p>
               </div>
             </div>
           </a>
         </article>
 
         <article class="print">
-          <a href="final.html" class="print-link">
+          <a href="https://cs-180-final-project-git-claude-36833c-garysun08-9898s-projects.vercel.app/writeup/" class="print-link">
             <span class="print-label">FIN</span>
-            <div class="print-photo">
-              <img src="assets/images/final.svg" alt="Final — Replace this placeholder with your final project photo." width="1200" height="800" loading="lazy">
+            <div class="print-photo" style="--ratio: 1.7778">
+              <img src="assets/images/final.jpg" alt="Worlds — a night street selectively restyled with bright murals while the pedestrians stay as filmed." width="1280" height="720" loading="lazy">
               <div class="print-develop" aria-hidden="true"></div>
                 <div class="print-overlay">
-                <h3 class="print-title">Final</h3>
-                <p class="print-pitch">The season in review — every experiment, one contact sheet.</p>
-                <p class="print-tags"><span class="tag">review</span><span class="tag">contact sheet</span></p>
+                <h3 class="print-title">Worlds</h3>
+                <p class="print-pitch">Selectively restyling static-camera video with diffusion — without ever redrawing the people.</p>
+                <p class="print-tags"><span class="tag">video restyling</span><span class="tag">diffusion</span><span class="tag">compositing</span></p>
               </div>
             </div>
           </a>
         </article>
 
       </div>
-
-      <section
-        class="experiments-band"
-        id="experiments"
-        aria-label="Experiments, off the syllabus"
-      >
-        <p class="band-eyebrow mono">experiments · off the syllabus</p>
-        <a class="band-card" href="experiments.html">
-          <span class="band-no mono">01</span>
-          <span class="band-title">Maxwell's color matcher</span>
-          <span class="band-open mono">open →</span>
-        </a>
-      </section>
     </section>
   </main>
 
