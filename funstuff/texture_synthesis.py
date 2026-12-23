@@ -19,8 +19,8 @@ import numpy as np
 
 DIR = Path(__file__).resolve().parent / "textures"
 # INPUT_FILENAME = DIR / "brick_wall_texture.jpg"
-INPUT_FILENAME = DIR / "brick_wall_hole.png"
-OUTPUT_FILENAME = DIR / "synthesized.jpg"
+INPUT_FILENAME = DIR / "brick_wall_hole_small.png"
+OUTPUT_FILENAME = DIR / "brick_wall_filled.jpg"
 
 # For opaque inputs, generate a new texture at this size. Hole filling uses the input size.
 OUTPUT_WIDTH = 128
