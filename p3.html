@@ -58,7 +58,7 @@
         <p class="project-kicker mono">CS 180 · project 03</p>
         <h1 class="project-title">Fun with <em>Flow Models</em></h1>
         <figure class="project-hero-figure">
-          <img src="p3/a/3.3-cathedral.png" />
+          <img class="flip-180" src="assets/images/p3-cathedral.png" />
         </figure>
         <div class="hero-hits three">
           <a
@@ -66,21 +66,27 @@
             href="#hybrids"
             aria-label="3.4: Hybrid Images — rabbit and waterfalls"
           >
-            <img src="p3/a/3.4-rabbit.png" loading="lazy" />
+            <span class="hybrid-zoom">
+              <img src="p3/a/3.4-rabbit.png" loading="lazy" />
+            </span>
           </a>
           <a
             class="hero-hit"
             href="#hybrids"
             aria-label="3.4: Hybrid Images — phoenix and cathedral"
           >
-            <img src="p3/a/3.4-phoenix.png" loading="lazy" />
+            <span class="hybrid-zoom">
+              <img src="p3/a/3.4-phoenix.png" loading="lazy" />
+            </span>
           </a>
           <a
             class="hero-hit"
             href="#hybrids"
             aria-label="3.4: Hybrid Images — samurai helmet and city"
           >
-            <img src="p3/a/3.4-samurai.png" loading="lazy" />
+            <span class="hybrid-zoom">
+              <img src="p3/a/3.4-samurai.png" loading="lazy" />
+            </span>
           </a>
         </div>
         <p class="hero-credit">
@@ -332,27 +338,29 @@
           velocity is rotated back, and the two velocities averaged:\[
           v=\tfrac{1}{2}\big(v_{cfg}(x,t,c_a)+F\,v_{cfg}(F x,t,c_b)\big) \]
         </p>
-        <figure class="figure figure-framed">
-          <img src="p3/a/3.3-waves.png" loading="lazy" />
-          <figcaption>
-            Upright: “Japanese woodblock print of coastal ocean waves”. Turned
-            \(180^\circ\): “Japanese woodblock print of cherry blossom”.
-          </figcaption>
-        </figure>
-        <figure class="figure figure-framed">
-          <img src="p3/a/3.3-cathedral.png" loading="lazy" />
-          <figcaption>
-            Upright: “a painting of a gothic cathedral”. Turned \(180^\circ\):
-            “a painting of an octopus”.
-          </figcaption>
-        </figure>
-        <figure class="figure figure-framed">
-          <img src="p3/a/3.3-chandelier.png" loading="lazy" />
-          <figcaption>
-            Upright: “a lithograph of a grand, glowing chandelier”. Turned
-            \(180^\circ\): “a lithograph of a jellyfish”.
-          </figcaption>
-        </figure>
+        <div class="figure-grid three">
+          <figure class="figure figure-framed">
+            <img class="flip-180" src="assets/images/p3-waves.png" loading="lazy" />
+            <figcaption>
+              Upright: “Japanese woodblock print of coastal ocean waves”. Turned
+              \(180^\circ\): “Japanese woodblock print of cherry blossom”.
+            </figcaption>
+          </figure>
+          <figure class="figure figure-framed">
+            <img class="flip-180" src="assets/images/p3-cathedral.png" loading="lazy" />
+            <figcaption>
+              Upright: “a painting of a gothic cathedral”. Turned \(180^\circ\):
+              “a painting of an octopus”.
+            </figcaption>
+          </figure>
+          <figure class="figure figure-framed">
+            <img class="flip-180" src="assets/images/p3-chandelier.png" loading="lazy" />
+            <figcaption>
+              Upright: “a lithograph of a grand, glowing chandelier”. Turned
+              \(180^\circ\): “a lithograph of a jellyfish”.
+            </figcaption>
+          </figure>
+        </div>
 
         <h2 id="hybrids">3.4: Hybrid Images</h2>
         <p>
@@ -364,47 +372,34 @@
           distant low frequency data while prompt \(b\) determines the close-up
           high frequency detail.
         </p>
-        <figure class="figure">
-          <div class="figure-scales">
-            <div class="figure s100">
+        <div class="figure-grid three">
+          <figure class="figure">
+            <div class="hybrid-zoom">
               <img src="p3/a/3.4-rabbit.png" loading="lazy" />
             </div>
-            <div class="figure s25">
-              <img src="p3/a/3.4-rabbit-thumb.png" loading="lazy" />
-            </div>
-          </div>
-          <figcaption>
-            Distant: “a rabbit”. Close: “mountain waterfalls”.
-          </figcaption>
-        </figure>
-        <figure class="figure">
-          <div class="figure-scales">
-            <div class="figure s100">
+            <figcaption>
+              Distant: “a rabbit”. Close: “mountain waterfalls”.
+            </figcaption>
+          </figure>
+          <figure class="figure">
+            <div class="hybrid-zoom">
               <img src="p3/a/3.4-phoenix.png" loading="lazy" />
             </div>
-            <div class="figure s25">
-              <img src="p3/a/3.4-phoenix-thumb.png" loading="lazy" />
-            </div>
-          </div>
-          <figcaption>
-            Distant: “a lithograph of a phoenix”. Close: “a lithograph of a
-            gothic cathedral”.
-          </figcaption>
-        </figure>
-        <figure class="figure">
-          <div class="figure-scales">
-            <div class="figure s100">
+            <figcaption>
+              Distant: “a lithograph of a phoenix”. Close: “a lithograph of a
+              gothic cathedral”.
+            </figcaption>
+          </figure>
+          <figure class="figure">
+            <div class="hybrid-zoom">
               <img src="p3/a/3.4-samurai.png" loading="lazy" />
             </div>
-            <div class="figure s25">
-              <img src="p3/a/3.4-samurai-thumb.png" loading="lazy" />
-            </div>
-          </div>
-          <figcaption>
-            Distant: “A lithograph of a samurai's helmet”. Close: “A lithograph
-            of a city”.
-          </figcaption>
-        </figure>
+            <figcaption>
+              Distant: “A lithograph of a samurai's helmet”. Close: “A lithograph
+              of a city”.
+            </figcaption>
+          </figure>
+        </div>
 
         <h2 class="prose-h" id="part-b">Part B: Flow Matching from Scratch</h2>
 

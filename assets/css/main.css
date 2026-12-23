@@ -969,6 +969,16 @@ figcaption {
   max-width: 100%;
   margin-inline: auto;
 }
+.project-hero-figure .blend-stack {
+  width: 100%;
+}
+
+.hero-hit .blend-stack {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
 .blend-stack .blend-hard {
   position: absolute;
   inset: 0;
@@ -1279,6 +1289,61 @@ html.room-lit .figure-plot img {
   .hero-hits.three { grid-template-columns: repeat(3, 1fr); }
 }
 
+/* A multiresolution blend set: the inputs (scene, object, mask — or two source
+   photos) stack small in a narrow left column, and the blended result takes
+   the wide right column, since it is the one worth looking at. */
+.figure-grid.blend-set {
+  grid-template-columns: minmax(0, 0.32fr) minmax(0, 1fr);
+  gap: 12px 28px;
+  align-items: start;
+}
+.figure-grid.blend-set > .figure:nth-of-type(1) { grid-column: 1; grid-row: 2; }
+.figure-grid.blend-set > .figure:nth-of-type(2) { grid-column: 1; grid-row: 3; }
+.figure-grid.blend-set > .figure:nth-of-type(3) { grid-column: 1; grid-row: 4; }
+.figure-grid.blend-set > .figure:nth-of-type(4) {
+  grid-column: 2;
+  grid-row: 2 / span 3;
+  align-self: center;
+}
+.figure-grid.blend-set.pair { grid-template-columns: minmax(0, 0.32fr) minmax(0, 1fr); }
+.figure-grid.blend-set.pair > .figure:nth-of-type(1) { grid-column: 1; grid-row: 1; }
+.figure-grid.blend-set.pair > .figure:nth-of-type(2) { grid-column: 1; grid-row: 2; }
+.figure-grid.blend-set.pair > .figure:nth-of-type(3) {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+.figure-grid.blend-set > .figure:not(:last-of-type) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.figure-grid.blend-set > .figure:not(:last-of-type) img {
+  width: auto;
+  max-width: 100%;
+  max-height: 170px;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+}
+.figure-grid.blend-set > .figure:not(:last-of-type) figcaption {
+  margin-top: 6px;
+  text-align: center;
+}
+@media (max-width: 640px) {
+  .figure-grid.blend-set { grid-template-columns: repeat(3, 1fr); gap: 10px 12px; }
+  .figure-grid.blend-set > .figure:nth-of-type(1) { grid-column: 1; grid-row: 2; }
+  .figure-grid.blend-set > .figure:nth-of-type(2) { grid-column: 2; grid-row: 2; }
+  .figure-grid.blend-set > .figure:nth-of-type(3) { grid-column: 3; grid-row: 2; }
+  .figure-grid.blend-set > .figure:nth-of-type(4),
+  .figure-grid.blend-set.pair > .figure:nth-of-type(3) {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    align-self: start;
+  }
+  .figure-grid.blend-set.pair { grid-template-columns: repeat(2, 1fr); }
+  .figure-grid.blend-set.pair > .figure:nth-of-type(1) { grid-column: 1; grid-row: 2; }
+  .figure-grid.blend-set.pair > .figure:nth-of-type(2) { grid-column: 2; grid-row: 2; }
+  .figure-grid.blend-set.pair > .figure:nth-of-type(3) { grid-row: 3; }
+}
 /* The scale demonstration. A hybrid image is a trick of viewing distance, so the
    honest way to show it on a page is to draw the same frame at three sizes and let
    the reader's own eye do the blurring that distance would have done. Halving each
@@ -1299,6 +1364,49 @@ html.room-lit .figure-plot img {
 .figure-scales .s100 { width: 52%; }
 .figure-scales .s50 { width: 26%; }
 .figure-scales .s25 { width: 13%; }
+
+/* Visual anagram in the P3 writeup: the same 180° turn as the P3 card. */
+.figure img.flip-180,
+.project-hero-figure img.flip-180 {
+  animation: print-flip 7s linear infinite;
+}
+.figure:hover img.flip-180,
+.project-hero-figure:hover img.flip-180 {
+  animation-play-state: paused;
+}
+/* The hero shows the single square painting, sized near the old banner's height. */
+.project-hero-figure img.flip-180 {
+  width: min(100%, 460px);
+  margin-inline: auto;
+}
+
+/* Hybrid image in the P3 writeup: pulls back to the distant size (low
+   frequencies read) then comes close (high frequencies read). The stage keeps
+   the close-up's height reserved, so the text below never jumps. */
+.hybrid-zoom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+}
+.hybrid-zoom img {
+  width: 100%;
+  max-height: none;
+  animation: hybrid-zoom 9s ease-in-out infinite;
+}
+.figure:hover .hybrid-zoom img,
+.hero-hit:hover .hybrid-zoom img {
+  animation-play-state: paused;
+}
+/* In a three-up row the column is ~263px: full width stays a close-up, and
+   ~42% (~110px) is the distant size. The hero thumbnails are ~290px wide, so
+   their far state is 38% (~110px) to reach the same physical size. */
+.hero-hit .hybrid-zoom { --far: 38%; }
+@keyframes hybrid-zoom {
+  0%, 14% { width: 100%; }
+  30%, 56% { width: var(--far, 42%); }
+  72%, 100% { width: 100%; }
+}
 
 @media (max-width: 640px) {
   .figure-scales { gap: 0.6em; }
@@ -2241,4 +2349,145 @@ kernel-surface.is-live .kernel-surface-controls { display: flex; }
 
 @media (max-width: 560px) {
   .band-card { flex-wrap: wrap; justify-content: center; }
+}
+
+/* ---------- experiments page: the other side quests ---------- */
+
+.lab-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin: 0 0 8px;
+}
+
+.lab-item {
+  margin-top: 4.5em;
+  padding-top: 3em;
+  border-top: 1px solid var(--line);
+}
+.lab-item .prose-h { margin-top: 0.2em; }
+
+.lab-video { margin: 2.2em 0 0; }
+.lab-video video {
+  display: block;
+  width: 100%;
+  border-radius: 2px;
+  background: #000;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55);
+}
+
+.lab-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 28px;
+  margin: 2.4em 0 0;
+}
+.lab-row figure { margin: 0; text-align: center; }
+.lab-row img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 230px;
+  margin-inline: auto;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55);
+}
+.lab-row video {
+  display: block;
+  width: auto;
+  height: 230px;
+  margin-inline: auto;
+  background: #111;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55);
+}
+.lab-row figcaption { text-align: center; }
+
+/* ---------- experiments band on the main page ---------- */
+
+.lab-band { margin-top: 140px; }
+.lab-band-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.lab-band-head .band-eyebrow { margin: 0; }
+.lab-band-all {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--amber);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.3s ease;
+}
+.lab-band-all:hover,
+.lab-band-all:focus-visible { color: var(--silver); }
+
+.lab-band-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 22px 18px;
+}
+.lab-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-decoration: none;
+  color: inherit;
+}
+.lab-tile-thumb {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--panel);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+  transition: transform 0.35s var(--ease), border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.lab-tile-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.85) contrast(1.02);
+  transition: filter 0.35s ease, transform 0.5s var(--ease);
+}
+.lab-tile:hover .lab-tile-thumb,
+.lab-tile:focus-visible .lab-tile-thumb {
+  transform: translateY(-4px);
+  border-color: var(--amber);
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.6);
+}
+.lab-tile:hover .lab-tile-thumb img {
+  filter: saturate(1.05) contrast(1.02);
+  transform: scale(1.03);
+}
+.lab-tile-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.lab-tile-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 420;
+  font-size: 1.2rem;
+  line-height: 1.2;
+  color: var(--silver);
+}
+
+@media (max-width: 900px) {
+  .lab-band-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 580px) {
+  .lab-band-head { flex-direction: column; gap: 10px; }
+  .lab-band-grid { grid-template-columns: repeat(2, 1fr); }
 }
